@@ -67,25 +67,19 @@ blob_fixups: blob_fixups_user_type = {
         .add_needed('libbase_shim.so'),
 }  # fmt: skip
 
-extract_fns: extract_fns_user_type = {
-    r'(bootloader|radio)\.img': extract_star_firmware,
-}
-
 module = ExtractUtilsModule(
     'xpeng',
     'motorola',
     blob_fixups=blob_fixups,
     lib_fixups=lib_fixups,
     namespace_imports=namespace_imports,
-    extract_fns=extract_fns,
-    add_firmware_proprietary_file=True,
     add_generated_carriersettings=True,
 )
 
 if __name__ == '__main__':
-    utils = ExtractUtils.device_with_common(
-        module, 'sm7325-common', module.vendor
-    )
+    from extract_shared import module as shared_module
+
+    utils = ExtractUtils(module, [shared_module])
     utils.run()
 
     args = parse_args()

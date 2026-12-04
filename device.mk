@@ -20,8 +20,8 @@ PRODUCT_AAPT_PREBUILT_DPI := xxxhdpi xxhdpi xhdpi hdpi
 
 PRODUCT_SHIPPING_API_LEVEL := 30
 
-# Inherit from motorola sm7325-common
-$(call inherit-product, device/motorola/sm7325-common/common.mk)
+# Inherit the local xpeng configuration
+$(call inherit-product, device/motorola/xpeng/platform.mk)
 
 # Overlays
 PRODUCT_PACKAGES += \
@@ -111,7 +111,10 @@ ODM_MANIFEST_SKUS += d n
 ODM_MANIFEST_D_FILES := \
     $(LOCAL_PATH)/vintf/manifest_d.xml
 ODM_MANIFEST_N_FILES := \
-    device/motorola/sm7325-common/vintf/manifest_ss.xml
+    device/motorola/xpeng/vintf/manifest_ss.xml
 
 # Inherit from vendor blobs
 $(call inherit-product, vendor/motorola/xpeng/xpeng-vendor.mk)
+
+PRODUCT_COPY_FILES += \
+    device/motorola/xpeng/kernel/init.xpeng.backlight.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.xpeng.backlight.rc

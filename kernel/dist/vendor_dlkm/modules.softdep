@@ -1,0 +1,30 @@
+# Soft dependencies extracted from modules themselves.
+softdep q6_notifier_dlkm pre: qcom_q6v5_pas
+softdep msm_kgsl pre: arm_smmu nvmem_qfprom socinfo governor_msm_adreno_tz governor_gpubw_mon
+softdep smem pre: qcom_hwspinlock
+softdep dwc3_msm pre: phy-generic phy-msm-snps-hs phy-msm-ssusb-qmp eud
+softdep pinctrl_msm pre: qcom-pdc
+softdep machine_dlkm pre: bt_fm_slim
+softdep ipam pre: subsys-pil-tz
+softdep ipam pre: qcom-arm-smmu-mod
+softdep sched_walt pre: socinfo
+softdep leds_qti_tri_led pre: pwm-qti-lpg
+# xpeng 6.6 vendor_dlkm66: orderings beyond symbol dependencies that vendor_modprobe.sh's
+# parallel loading needs, appended to /vendor_dlkm/lib/modules/modules.softdep by
+# tools/k66/build-vendor-dlkm.sh. "softdep <mod> pre: <a> <b>": libmodprobe loads a, b
+# (in that order) before <mod>. Module names, '-' and '_' are the same.
+#
+# M3.1: none needed. Every modules.load entry is ordered by its symbol dependencies
+# (modules.dep) or has a modinfo softdep already (leds-qti-tri-led pre: pwm-qti-lpg).
+#
+# Carried from 5.10 for later milestones (names already in 6.6 form; uncomment when the
+# module exists and is listed):
+# M6 display: panel backlight (aw99703 on QUP SE13 I2C) before msm_drm. msm_geni_se is
+# built in (QCOM_GENI_SE=y), gpi is msm_gpi in 6.6.
+softdep msm_drm pre: qti-fixed-regulator msm_gpi i2c-msm-geni leds_aw99703
+# M4 remoteprocs: only if the 5.10 xpeng_rproc_boot glue is forward-ported.
+#softdep xpeng_rproc_boot pre: qcom_q6v5_pas
+#
+# M9 audio WARNING (5.10): never "machine_dlkm pre: ... platform_dlkm". platform_dlkm and
+# native_dlkm depend on machine_dlkm's symbols; the cycle makes libmodprobe recurse until it
+# segfaults and none of the three loads.

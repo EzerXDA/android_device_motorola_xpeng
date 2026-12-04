@@ -1,0 +1,18 @@
+# xpeng 6.6 vendor_dlkm66 block list, shipped as /vendor_dlkm/lib/modules/modules.blocklist
+# CAREFUL: vendor_modprobe.sh runs its sed extraction (keyword, one space, rest of the line)
+# on EVERY line of this file, comments included, and feeds the result word-split to
+# grep -w -v. A comment with the keyword followed by a space would inject garbage into that
+# grep and break all second-stage loading, so no comment here contains it;
+# tools/k66/check-vdlkm.sh checks this.
+# Effect: vendor_modprobe.sh drops these names from modules.load (grep -w: a short name also
+# drops longer hyphenated names, e.g. "can" would drop can-raw) and passes -b, so libmodprobe
+# also refuses them as dependencies (a listed module that depends on one fails to load).
+# Other modprobe users (init.xpeng.rc, rc files, by hand) do not pass -b.
+#
+# M3 had qcom_q6v5_pas listed here as an ADSP guard. Removed 2026-11-12 (M6 GPU): msm_kgsl
+# depends on it, and a listed name is refused even as a dependency. The PAS DT nodes stay
+# disabled until M4, so loading the driver starts no DSP.
+# The file must keep at least one entry: vendor_modprobe.sh builds its grep -w -v pattern
+# from the entries, and with none it filters out EVERY module (no module loads; seen
+# 2026-11-12). xpeng_none matches no module.
+blocklist xpeng_none

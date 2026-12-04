@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: GPL-2.0-only WITH Linux-syscall-note
+# Export the ARM64 UAPI files present in this prebuilt.
+xpeng_uapi_dir := $(dir $(lastword $(MAKEFILE_LIST)))
+xpeng_uapi_headers = $(wildcard $(1)*.h) $(foreach dir,$(wildcard $(1)*/),$(call xpeng_uapi_headers,$(dir)))
+header-y += $(patsubst $(xpeng_uapi_dir)%,%,$(call xpeng_uapi_headers,$(xpeng_uapi_dir)))

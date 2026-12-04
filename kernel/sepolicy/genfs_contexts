@@ -1,0 +1,1 @@
+genfscon sysfs /devices/platform/soc/ac0000.qcom,qupv3_1_geni_se/a94000.i2c/i2c-1/1-0036/backlight/aw99703-bl u:object_r:sysfs_leds:s0

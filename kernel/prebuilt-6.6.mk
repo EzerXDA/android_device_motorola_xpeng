@@ -10,6 +10,7 @@ ifneq ($(strip $(xpeng_kernel_missing)),)
 $(error xpeng 6.6 dist is incomplete. Missing $(xpeng_kernel_missing))
 endif
 
+TARGET_KERNEL_VERSION := 6.6
 TARGET_KERNEL_SOURCE :=
 TARGET_KERNEL_CONFIG :=
 TARGET_FORCE_PREBUILT_KERNEL := true

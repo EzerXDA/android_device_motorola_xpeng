@@ -68,6 +68,11 @@ PRODUCT_PACKAGES += \
     init.oem.fingerprint2.sh \
     load_touch.sh.recovery
 
+# The kernel firmware loader searches /lib/firmware during recovery.
+PRODUCT_COPY_FILES += \
+    vendor/motorola/xpeng/proprietary/recovery/root/vendor/firmware/novatek_ts-NT36675-21101302-6044-xpeng.bin:$(TARGET_COPY_OUT_RECOVERY)/root/lib/firmware/novatek_ts-NT36675-21101302-6044-xpeng.bin \
+    vendor/motorola/xpeng/proprietary/recovery/root/vendor/firmware/mp_novatek_ts-NT36675-21101302-6044-xpeng.bin:$(TARGET_COPY_OUT_RECOVERY)/root/lib/firmware/mp_novatek_ts-NT36675-21101302-6044-xpeng.bin
+
 # Lights
 PRODUCT_PACKAGES += \
     android.hardware.light-service.lineage

@@ -23,6 +23,7 @@ touch_vendor=
 touch_path=
 panel_path=/sys/devices/virtual/graphics/fb0
 oem_panel_script=/vendor/bin/init.oem.panel.sh
+dlkm_path=/vendor/lib/modules
 device_property=ro.vendor.hw.device
 hwrev_property=ro.vendor.hw.revision
 firmware_path=/vendor/firmware
@@ -57,7 +58,7 @@ debug()
 notice()
 {
 	echo "$*"
-	echo "$scriptname: $*" > /dev/kmsg
+	log -t "$scriptname" -p i "$*"
 }
 
 sanity_check()
@@ -185,46 +186,6 @@ wait_for_poweron()
 
 setup_permissions()
 {
-	local bootmode=$(getprop $bootmode_property 2> /dev/null)
-	local selinux=$(getprop ro.boot.selinux 2> /dev/null)
-	local key_path
-	local key_files
-	local entry
-	if [[ ("$selinux" == "permissive") || ("$bootmode" == "mot-factory") ]]; then
-		debug "loosen permissions to $touch_vendor files"
-		case $touch_vendor in
-			  samsung)	key_path="/sys/devices/virtual/sec/sec_ts/"
-						key_files=$(ls $key_path 2>/dev/null)
-						# Set optional permissions to LSI touch tests
-						[ -f $touch_path/size ] && chown root:vendor_tcmd $touch_path/size
-						[ -f $touch_path/address ] && chown root:vendor_tcmd $touch_path/address
-						[ -f $touch_path/write ] && chown root:vendor_tcmd $touch_path/write
-						;;
-			synaptics)	key_path=$touch_path
-						key_files=$(prepend f54 `ls $touch_path/f54/ 2>/dev/null`)
-						key_files=$key_files"reporting query stats";;
-			focaltech)	key_path="/proc/"
-						key_files="ftxxxx-debug";;
-			   ilitek)	key_path="/proc/ilitek"
-						key_files="ioctl";;
-			   goodix)	key_path="/proc/"
-						key_files="gmnode"
-						if [[ "$touch_instance" == "GTx5" ]] || [[ "$touch_instance" == "GTx8" ]]; then
-							key_path="/dev/"
-							key_files="gtp_tools"
-						fi
-						;;
-			   stmicro)	key_path="/proc/fts/"
-						key_files="driver_test"
-						# Set optional permissions to LSI touch tests
-						[ -f $touch_path/calibrate ] && chown root:vendor_tcmd $touch_path/calibrate
-						;;
-		esac
-		for entry in $key_files; do
-			chmod 0666 $key_path/$entry
-			debug "change permissions of $key_path/$entry"
-		done
-	fi
 	# Set permissions to enable factory touch tests
 	chown root:vendor_tcmd $touch_path/drv_irq
 	chown root:vendor_tcmd $touch_path/hw_irqstat
@@ -384,6 +345,16 @@ query_panel_info()
 	fi
 }
 
+load_driver_modules()
+{
+	if [ "$supplier" ]; then
+		if [ -f $oem_panel_script ]; then
+			debug "load_driver_modules()"
+			$oem_panel_script -s $supplier
+		fi
+	fi
+}
+
 search_firmware_file()
 {
 	local match_not_found
@@ -405,6 +376,22 @@ search_firmware_file()
 		fi
 	fi
 	return 0
+}
+
+reload_modules()
+{
+	local rc
+	local module
+	for module in $*; do
+		[ -f $dlkm_path/$module.ko ] || continue
+		notice "Reloading [$module.ko]..."
+		rmmod $module
+		rc=$?
+		[ $rc != 0 ] && notice "Unloading [$module] failed: $rc"
+		insmod $dlkm_path/$module.ko
+		rc=$?
+		[ $rc != 0 ] && notice "Loading [$module] failed: $rc"
+	done
 }
 
 run_firmware_upgrade()
@@ -466,6 +453,7 @@ run_firmware_upgrade()
 			notice "forcing F54 registers update"
 			echo 1 > $touch_path/f54/force_update
 			notice "need to reload F54"
+			reload_modules "synaptics_dsx_test_reporting"
 		fi
 	fi
 	return 0
@@ -572,6 +560,7 @@ process_touch_instance()
 
 # Main starts here
 query_panel_info
+load_driver_modules
 [ -d $touch_class_path ] || error_and_leave 8
 debug "sysfs panel path: $panel_path"
 product_id=$(getprop $device_property 2> /dev/null)
@@ -587,5 +576,9 @@ cd $firmware_path
 for touch_instance in $(ls $touch_class_path); do
 	process_touch_instance &
 done
+
+# check if need to reload modules
+wait
+debug "all background processes completed"
 
 return 0

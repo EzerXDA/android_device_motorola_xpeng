@@ -1,0 +1,8 @@
+# Google
+ro.opa.device_model_id=motorola-xpeng
+
+# Radio
+ro.vendor.radio.imei.sv=20
+
+# SKU specific properties
+import /product/etc/hardware.sku.${ro.boot.hardware.sku}.prop

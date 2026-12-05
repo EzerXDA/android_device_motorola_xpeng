@@ -27,6 +27,8 @@
 # ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 
+echo 1 > /proc/sys/net/ipv6/conf/default/accept_ra_defrtr
+
 #
 # Make modem config folder and copy firmware config to that folder for RIL
 #

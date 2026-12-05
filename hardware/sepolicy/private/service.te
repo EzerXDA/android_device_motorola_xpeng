@@ -1,3 +1,0 @@
-# FlingBoost (hardware/perf/FlingBoost): every app's OverScroller reports
-# flings to it
-type flingboost_service, app_api_service, service_manager_type;

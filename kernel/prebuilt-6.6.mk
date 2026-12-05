@@ -4,7 +4,7 @@
 
 # Built artifacts from the same xpeng 6.6 kernel revision and configuration.
 XPENG_KERNEL_DIST ?= device/motorola/xpeng-kernel
-xpeng_kernel_files := Image dtbs/xpeng.dtb dtbs/dtbo.img kernel-headers/linux/version.h vendor_dlkm/modules.load vendor_ramdisk/modules.load vendor_ramdisk/modules.load.recovery
+xpeng_kernel_files := Image dtbs/xpeng.dtb dtbs/dtbo.img kernel-headers/linux/version.h display-uapi/kernel-headers/display/drm/msm_drm_pp.h display-uapi/kernel-headers/display/drm/sde_drm.h vendor_dlkm/modules.load vendor_ramdisk/modules.load vendor_ramdisk/modules.load.recovery
 xpeng_kernel_missing := $(foreach f,$(xpeng_kernel_files),$(if $(wildcard $(XPENG_KERNEL_DIST)/$(f)),,$(f)))
 ifneq ($(strip $(xpeng_kernel_missing)),)
 $(error xpeng 6.6 dist is incomplete. Missing $(xpeng_kernel_missing))
@@ -16,7 +16,7 @@ TARGET_KERNEL_CONFIG :=
 TARGET_FORCE_PREBUILT_KERNEL := true
 TARGET_PREBUILT_KERNEL := $(XPENG_KERNEL_DIST)/Image
 TARGET_PREBUILT_KERNEL_HEADERS := $(XPENG_KERNEL_DIST)/kernel-headers
-TARGET_BOARD_KERNEL_HEADERS += $(TARGET_PREBUILT_KERNEL_HEADERS)
+TARGET_BOARD_KERNEL_HEADERS += $(XPENG_KERNEL_DIST)/display-uapi/kernel-headers
 BOARD_PREBUILT_DTBIMAGE_DIR := $(XPENG_KERNEL_DIST)/dtbs
 BOARD_PREBUILT_DTBOIMAGE := $(XPENG_KERNEL_DIST)/dtbs/dtbo.img
 

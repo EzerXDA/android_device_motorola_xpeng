@@ -20,6 +20,12 @@ PRODUCT_AAPT_PREBUILT_DPI := xxxhdpi xxhdpi xhdpi hdpi
 
 PRODUCT_SHIPPING_API_LEVEL := 30
 
+# XPENG 6.6 mounts ODM and vendor_dlkm during first-stage init.
+PRODUCT_COPY_FILES += \
+    device/motorola/xpeng/kernel/fstab.qcom:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/first_stage_ramdisk/fstab.qcom \
+    device/motorola/xpeng/kernel/fstab.qcom:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.qcom \
+    device/motorola/xpeng/kernel/fstab.qcom:$(TARGET_COPY_OUT_ODM)/etc/fstab.default
+
 # Inherit from motorola sm7325-common
 $(call inherit-product, device/motorola/sm7325-common/common.mk)
 

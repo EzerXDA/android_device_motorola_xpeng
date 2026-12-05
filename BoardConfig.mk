@@ -13,13 +13,6 @@ TARGET_BOOTLOADER_BOARD_NAME := xpeng
 
 # Kernel
 BOARD_KERNEL_CMDLINE += androidboot.hab.product=xpeng
-TARGET_KERNEL_CONFIG += vendor/lineage_xpeng.config
-
-# Kernel Modules
-BOARD_VENDOR_KERNEL_MODULES_LOAD := $(strip $(shell cat $(DEVICE_PATH)/modules.load))
-BOARD_VENDOR_KERNEL_MODULES_BLOCKLIST_FILE := $(DEVICE_PATH)/modules.blocklist
-BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(strip $(shell cat $(DEVICE_PATH)/modules.load.recovery))
-BOOT_KERNEL_MODULES := $(BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD)
 
 # Partitions
 BOARD_MOT_DP_GROUP_SIZE := 8585740288 # ( BOARD_SUPER_PARTITION_SIZE - 4MB )
@@ -43,3 +36,5 @@ BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX := 20
 
 # inherit from the proprietary version
 include vendor/motorola/xpeng/BoardConfigVendor.mk
+
+include $(DEVICE_PATH)/kernel/prebuilt-6.6.mk

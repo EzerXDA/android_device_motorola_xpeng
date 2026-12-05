@@ -25,6 +25,10 @@ BOARD_VENDOR_KERNEL_MODULES_LOAD := $(strip $(shell cat $(XPENG_KERNEL_DIST)/ven
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(wildcard $(XPENG_KERNEL_DIST)/vendor_ramdisk/*.ko)
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(strip $(shell cat $(XPENG_KERNEL_DIST)/vendor_ramdisk/modules.load))
 BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(strip $(shell cat $(XPENG_KERNEL_DIST)/vendor_ramdisk/modules.load.recovery))
+
+# Request the panel stack in first-stage init, as recovery already does.
+xpeng_panel_modules := panel_event_notifier.ko dispcc-lahaina.ko qti-fixed-regulator.ko leds_aw99703.ko altmode-glink.ko msm_drm.ko
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD) $(filter-out $(BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD),$(filter $(xpeng_panel_modules),$(BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD)))
 BOARD_VENDOR_KERNEL_MODULES_BLOCKLIST_FILE := $(wildcard $(XPENG_KERNEL_DIST)/vendor_dlkm/modules.blocklist)
 ifneq ($(strip $(filter-out $(notdir $(BOARD_VENDOR_KERNEL_MODULES)),$(BOARD_VENDOR_KERNEL_MODULES_LOAD))),)
 $(error xpeng 6.6 vendor_dlkm module list contains files missing from dist)

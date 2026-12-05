@@ -32,7 +32,6 @@ import /vendor/etc/init/hw/init.mmi.rc
 import /vendor/etc/init/hw/init.qti.kernel.rc
 
 on early-init
-    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -b -p --all=/vendor_dlkm/lib/modules/modules.load
     write /proc/sys/kernel/sched_boost 1
     wait /sys/devices/soc0/soc_id 5
 
@@ -62,8 +61,8 @@ on init
     write /dev/cpuctl/top-app/cpu.rt_runtime_us 950000
     write /dev/cpuctl/rt/cpu.rt_runtime_us 950000
 
-    wait /dev/block/platform/soc/${ro.boot.bootdevice}
-    symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
+    wait /dev/block/platform/soc/${ro.boot.bootdevice:-1d84000.ufshc} 5
+    symlink /dev/block/platform/soc/${ro.boot.bootdevice:-1d84000.ufshc} /dev/block/bootdevice
     chown system system /sys/devices/platform/soc/1d84000.ufshc/auto_hibern8
     chmod 0660 /sys/devices/platform/soc/1d84000.ufshc/auto_hibern8
     start logd
@@ -85,7 +84,16 @@ on fs && property:ro.boot.product.vendor.sku=lahaina
     wait /dev/block/bootdevice/by-name/spunvm
     mount vfat /dev/block/bootdevice/by-name/spunvm /mnt/vendor/spunvm rw noatime shortname=lower,uid=1000,gid=1000,dmask=007,fmask=007,context=u:object_r:vendor_spunvm_file:s0
 
+# Start after the modem firmware partition is mounted. The DSP boot triggers
+# run later, so bound the wait if a driver probe cannot complete.
+service vendor.xpeng-dlkm /vendor/bin/modprobe -b -p --all=/vendor_dlkm/lib/modules/modules.load
+    disabled
+    oneshot
+    timeout_period 20
+    seclabel u:r:vendor_modprobe:s0
+
 on post-fs
+    exec_start vendor.xpeng-dlkm
     # set RLIMIT_MEMLOCK to 64MB
     setrlimit 8 67108864 67108864
 

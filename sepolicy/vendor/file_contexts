@@ -3,3 +3,8 @@
 
 # Lights
 /(vendor|system/vendor)/bin/hw/android\.hardware\.lights-service\.(berlna|xpeng)    u:object_r:hal_light_default_exec:s0
+
+# Upstream FastRPC device names used by the XPENG 6.6 kernel.
+/dev/fastrpc-(adsp|cdsp|sdsp)         u:object_r:vendor_qdsp_device:s0
+/dev/fastrpc-(adsp|cdsp|sdsp)-secure  u:object_r:vendor_xdsp_device:s0
+/odm/firmware(/.*)?                  u:object_r:firmware_file:s0

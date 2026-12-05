@@ -44,10 +44,10 @@ $(error xpeng 6.6 ramdisk modules.load is empty)
 endif
 
 BOOT_KERNEL_MODULES := $(BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD)
-AB_OTA_PARTITIONS += odm vendor_dlkm
-BOARD_MOT_DP_GROUP_PARTITION_LIST += odm vendor_dlkm
-TARGET_COPY_OUT_ODM := odm
-BOARD_ODMIMAGE_FILE_SYSTEM_TYPE := erofs
+# Package the ODM contents inside the vendor filesystem for this test.
+TARGET_COPY_OUT_ODM := vendor/odm
+AB_OTA_PARTITIONS += vendor_dlkm
+BOARD_MOT_DP_GROUP_PARTITION_LIST += vendor_dlkm
 TARGET_COPY_OUT_VENDOR_DLKM := vendor_dlkm
 BOARD_VENDOR_DLKMIMAGE_FILE_SYSTEM_TYPE := erofs
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/kernel/fstab.qcom

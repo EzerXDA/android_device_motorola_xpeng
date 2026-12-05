@@ -16,7 +16,7 @@ PRODUCT_USE_DYNAMIC_PARTITIONS := true
 $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 
 # Add common definitions for Qualcomm
-$(call inherit-product, hardware/qcom-caf/common/platform.mk)
+$(call inherit-product, hardware/qcom-caf/common/common.mk)
 
 # Overlays
 PRODUCT_ENFORCE_RRO_TARGETS := *

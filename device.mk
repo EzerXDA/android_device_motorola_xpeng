@@ -24,7 +24,8 @@ PRODUCT_SHIPPING_API_LEVEL := 30
 PRODUCT_COPY_FILES += \
     device/motorola/xpeng/kernel/fstab.qcom:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/first_stage_ramdisk/fstab.qcom \
     device/motorola/xpeng/kernel/fstab.qcom:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.qcom \
-    device/motorola/xpeng/kernel/fstab.qcom:$(TARGET_COPY_OUT_ODM)/etc/fstab.default
+    device/motorola/xpeng/kernel/fstab.qcom:$(TARGET_COPY_OUT_ODM)/etc/fstab.default \
+    device/motorola/xpeng/kernel/init.target.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.target.rc
 
 # Inherit from motorola sm7325-common
 $(call inherit-product, device/motorola/sm7325-common/common.mk)

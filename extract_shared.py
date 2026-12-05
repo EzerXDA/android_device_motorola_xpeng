@@ -11,9 +11,6 @@ from extract_utils.fixups_lib import (
     lib_fixups,
     lib_fixups_user_type,
 )
-from extract_utils.main import (
-    ExtractUtilsModule,
-)
 
 namespace_imports = [
     'device/motorola/xpeng',
@@ -64,14 +61,3 @@ blob_fixups: blob_fixups_user_type = {
     'vendor/lib64/sensors.moto.so': blob_fixup()
         .add_needed('libbase_shim.so'),
 }  # fmt: skip
-
-module = ExtractUtilsModule(
-    'sm7325-common',
-    'motorola',
-    device_rel_path='device/motorola/xpeng',
-    skip_main_proprietary_file=True,
-    blob_fixups=blob_fixups,
-    lib_fixups=lib_fixups,
-    namespace_imports=namespace_imports,
-)
-module.add_proprietary_file('proprietary-files-shared.txt')

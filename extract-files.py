@@ -19,7 +19,6 @@ from extract_utils.fixups_blob import (
 )
 
 from extract_utils.fixups_lib import (
-    lib_fixups,
     lib_fixups_user_type,
 )
 from extract_utils.main import (
@@ -30,8 +29,10 @@ from extract_utils.tools import (
     lineage_scripts_dir,
 )
 
+import extract_shared
+
 namespace_imports = [
-    'vendor/motorola/sm7325-common',
+    *extract_shared.namespace_imports,
     'hardware/motorola',
     'hardware/qcom-caf/common/libqti-perfd-client',
     'hardware/qcom-caf/sm8350',
@@ -48,7 +49,7 @@ def lib_fixup_vendor_suffix(lib: str, partition: str, *args, **kwargs):
 
 
 lib_fixups: lib_fixups_user_type = {
-    **lib_fixups,
+    **extract_shared.lib_fixups,
     (
         'motorola.hardware.camera.desktop@1.0',
         'motorola.hardware.camera.desktop@2.0',
@@ -56,6 +57,7 @@ lib_fixups: lib_fixups_user_type = {
 }
 
 blob_fixups: blob_fixups_user_type = {
+    **extract_shared.blob_fixups,
     (
         'vendor/lib64/camera/components/com.mot.node.c2d.so',
         'vendor/lib64/camera/components/com.qti.node.dewarp.so',
@@ -72,14 +74,14 @@ module = ExtractUtilsModule(
     'motorola',
     blob_fixups=blob_fixups,
     lib_fixups=lib_fixups,
-    namespace_imports=namespace_imports,
+    namespace_imports=list(dict.fromkeys(namespace_imports)),
     add_generated_carriersettings=True,
 )
 
-if __name__ == '__main__':
-    from extract_shared import module as shared_module
+module.add_proprietary_file('proprietary-files-shared.txt')
 
-    utils = ExtractUtils(module, [shared_module])
+if __name__ == '__main__':
+    utils = ExtractUtils.device(module)
     utils.run()
 
     args = parse_args()

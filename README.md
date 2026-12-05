@@ -13,5 +13,6 @@ Build projects:
 | LineageOS/android_hardware_motorola | lineage-24.0 | hardware/motorola |
 
 Boot and vendor_boot use header v3 and LZ4 ramdisks. ODM and vendor_dlkm
-are independent ext4 logical partitions. Use the boot images and logical
+are independent logical partitions. Images are built with EROFS and the
+first-stage fstab also accepts ext4. Use the boot images and logical
 partitions from the same build.

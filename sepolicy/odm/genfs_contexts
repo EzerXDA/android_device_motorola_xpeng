@@ -37,8 +37,8 @@ genfscon sysfs /devices/platform/soc/a600000.ssusb/a600000.dwc3/xhci-hcd.1.auto/
 genfscon sysfs /devices/platform/soc/soc:qcom,pmic_glink/soc:qcom,pmic_glink:qcom,ucsi/power_supply/ucsi-source-psy-soc:qcom,pmic_glink:qcom,ucsi0/wakeup u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/soc/soc:qcom,pmic_glink/soc:qcom,pmic_glink:qcom,ucsi/power_supply/ucsi-source-psy-soc:qcom,pmic_glink:qcom,ucsi1/wakeup u:object_r:sysfs_wakeup:s0
 
-# UFS discard limit (6.6 scans LUNs in dynamic letter order)
-genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:0/block/sda/queue/discard_max_bytes               u:object_r:vendor_sysfs_mmc_host:s0
+# UFS discard limit (6.6 scans LUNs in dynamic letter order;
+# 0:0:0:0/block/sda and 0:0:0:4/block/sde are already defined in qcom sepolicy_vndr/lahaina)
 genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:0/block/sdb/queue/discard_max_bytes               u:object_r:vendor_sysfs_mmc_host:s0
 genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:0/block/sdc/queue/discard_max_bytes               u:object_r:vendor_sysfs_mmc_host:s0
 genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:0/block/sdd/queue/discard_max_bytes               u:object_r:vendor_sysfs_mmc_host:s0
@@ -50,7 +50,6 @@ genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:4/blo
 genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:4/block/sdb/queue/discard_max_bytes               u:object_r:vendor_sysfs_mmc_host:s0
 genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:4/block/sdc/queue/discard_max_bytes               u:object_r:vendor_sysfs_mmc_host:s0
 genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:4/block/sdd/queue/discard_max_bytes               u:object_r:vendor_sysfs_mmc_host:s0
-genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:4/block/sde/queue/discard_max_bytes               u:object_r:vendor_sysfs_mmc_host:s0
 genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:4/block/sdf/queue/discard_max_bytes               u:object_r:vendor_sysfs_mmc_host:s0
 genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:4/block/sdg/queue/discard_max_bytes               u:object_r:vendor_sysfs_mmc_host:s0
 genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:4/block/sdh/queue/discard_max_bytes               u:object_r:vendor_sysfs_mmc_host:s0

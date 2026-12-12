@@ -33,10 +33,3 @@ install_symlink {
     installed_location: "firmware/wlan/qca_cld/qca6750/WCNSS_qcom_cfg.ini",
     symlink_target: "/vendor/etc/wifi/WCNSS_qcom_cfg.ini",
 }
-
-install_symlink {
-    name: "vendor_lib_modules_symlink",
-    vendor: true,
-    installed_location: "lib/modules",
-    symlink_target: "/vendor_dlkm/lib/modules",
-}

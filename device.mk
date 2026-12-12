@@ -212,8 +212,7 @@ PRODUCT_PACKAGES += \
     init.qcom.sh \
     init.recovery.xpeng.rc \
     init.vendor.st21nfc.rc \
-    load_touch.sh.recovery \
-    vendor_lib_modules_symlink
+    load_touch.sh.recovery
 
 # Recovery touch firmware (kernel firmware loader searches /lib/firmware in recovery)
 PRODUCT_COPY_FILES += \

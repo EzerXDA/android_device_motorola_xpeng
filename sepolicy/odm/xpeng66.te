@@ -25,34 +25,23 @@ dontaudit vendor_thermal-engine domain:file r_file_perms;
 allow init firmware_file:file mounton;
 allow init vendor_configs_file:file mounton;
 allow init vendor_data_file:file mounton;
-allow init vendor_gles_data_file:file mounton;
 allow init same_process_hal_file:file mounton;
 allow init vendor_file:file mounton;
 
-# vendor_init creates /data/vendor/gpu/{qgl,esx}_config.txt bind targets
-allow vendor_init vendor_gles_data_file:dir { search write add_name getattr setattr open };
-allow vendor_init vendor_gles_data_file:file { create write open getattr setattr };
-
 # Processes loading the Adreno 762.43 Vulkan/GLES driver traverse /data/vendor/gpu/
-# (Treble domain.te forbids non-app coredomains from searching vendor_gles_data_file:dir;
-# apps and vendor HALs get full qgl/esx_config access, while core daemons use driver defaults quietly.)
+# (vendor_gles_data_file rules live in sepolicy/odm-gles when vendor sepolicy defines that type)
 allow {
     appdomain
     hal_camera_default
     hal_graphics_composer_default
 } vendor_data_file:dir search;
-allow {
-    appdomain
-    hal_camera_default
-    hal_graphics_composer_default
-} vendor_gles_data_file:dir search;
 dontaudit {
     bootanim
     cameraserver
     mediaserver
     surfaceflinger
     system_server
-} vendor_gles_data_file:dir search;
+} vendor_data_file:dir search;
 allow {
     appdomain
     bootanim

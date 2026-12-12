@@ -139,6 +139,9 @@ include device/qcom/sepolicy_vndr/SEPolicy.mk
 include hardware/motorola/sepolicy/qti/SEPolicy.mk
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 BOARD_ODM_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/odm
+ifneq ($(strip $(shell grep -l "type vendor_gles_data_file" $(addsuffix /file.te,$(BOARD_VENDOR_SEPOLICY_DIRS)) 2>/dev/null)),)
+BOARD_ODM_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/odm-gles
+endif
 
 # Security
 BOOT_SECURITY_PATCH := 2024-01-01

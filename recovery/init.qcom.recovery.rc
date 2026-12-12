@@ -37,13 +37,13 @@ on fs
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
 
-    # Load ADSP firmware for PMIC
-    mkdir /firmware
-    mount ext4 /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /firmware ro context=u:object_r:firmware_file:s0
+    # Load ADSP firmware for PMIC battery charger (matches 6.6 firmware_class.path)
+    mkdir /vendor/firmware_mnt 0755 root root
+    mount ext4 /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /vendor/firmware_mnt ro,noload context=u:object_r:firmware_file:s0
 
-on property:dev.mnt.blk.firmware=*
+on boot
     write /sys/kernel/boot_adsp/boot 1
-    wait /sys/class/power_supply/battery
+    wait /sys/class/power_supply/battery 10
 
 on property:init.svc.fastbootd=running
-    umount /firmware
+    umount /vendor/firmware_mnt

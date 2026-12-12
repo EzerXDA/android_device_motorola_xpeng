@@ -8,6 +8,7 @@ xpeng_kernel_files := \
     Image \
     dtbs/xpeng.dtb \
     dtbs/dtbo.img \
+    kernel-headers.tar.gz \
     kernel-headers/linux/version.h \
     display-uapi/kernel-headers/display/drm/msm_drm_pp.h \
     display-uapi/kernel-headers/display/drm/sde_drm.h \
@@ -36,9 +37,27 @@ BOARD_VENDOR_KERNEL_MODULES := $(wildcard $(XPENG_KERNEL_DIST)/vendor_dlkm/*.ko)
 BOARD_VENDOR_KERNEL_MODULES_LOAD := $(strip $(shell cat $(XPENG_KERNEL_DIST)/vendor_dlkm/modules.load))
 BOARD_VENDOR_KERNEL_MODULES_BLOCKLIST_FILE := $(wildcard $(XPENG_KERNEL_DIST)/vendor_dlkm/modules.blocklist)
 
-BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(wildcard $(XPENG_KERNEL_DIST)/vendor_ramdisk/*.ko)
+# Recovery battery/ADSP modules (loaded only in recovery via modules.load.recovery)
+XPENG_RECOVERY_ADSP_MODULES := \
+    qrtr.ko \
+    smp2p.ko \
+    qcom_pil_info.ko \
+    qcom_ramdump.ko \
+    qcom_sysmon.ko \
+    qcom_q6v5.ko \
+    mdt_loader.ko \
+    qcom_q6v5_pas.ko \
+    xpeng_rproc_boot.ko \
+    qti_battery_charger.ko
+
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES := \
+    $(wildcard $(XPENG_KERNEL_DIST)/vendor_ramdisk/*.ko) \
+    $(addprefix $(XPENG_KERNEL_DIST)/vendor_dlkm/,$(XPENG_RECOVERY_ADSP_MODULES))
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(strip $(shell cat $(XPENG_KERNEL_DIST)/vendor_ramdisk/modules.load))
-BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(strip $(shell cat $(XPENG_KERNEL_DIST)/vendor_ramdisk/modules.load.recovery))
+BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := \
+    $(strip $(shell cat $(XPENG_KERNEL_DIST)/vendor_ramdisk/modules.load.recovery)) \
+    qti_pmic_glink.ko \
+    $(XPENG_RECOVERY_ADSP_MODULES)
 BOOT_KERNEL_MODULES := $(BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD)
 
 ifneq ($(strip $(filter-out $(notdir $(BOARD_VENDOR_KERNEL_MODULES)),$(BOARD_VENDOR_KERNEL_MODULES_LOAD))),)

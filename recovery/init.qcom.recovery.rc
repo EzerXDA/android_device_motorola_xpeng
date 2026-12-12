@@ -39,11 +39,12 @@ on fs
 
     # Load ADSP firmware for PMIC battery charger (matches 6.6 firmware_class.path)
     mkdir /vendor/firmware_mnt 0755 root root
-    mount ext4 /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /vendor/firmware_mnt ro,noload context=u:object_r:firmware_file:s0
+    mount ext4 /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /vendor/firmware_mnt ro noload,context=u:object_r:firmware_file:s0
+    write /sys/kernel/boot_adsp/boot 1
 
 on boot
-    write /sys/kernel/boot_adsp/boot 1
-    wait /sys/class/power_supply/battery 10
+    wait /sys/class/power_supply/battery/capacity 10
+    restart vendor.health-recovery
 
 on property:init.svc.fastbootd=running
     umount /vendor/firmware_mnt

@@ -40,6 +40,7 @@ BOARD_VENDOR_KERNEL_MODULES_BLOCKLIST_FILE := $(wildcard $(XPENG_KERNEL_DIST)/ve
 # Recovery battery/ADSP modules (loaded only in recovery via modules.load.recovery)
 XPENG_RECOVERY_ADSP_MODULES := \
     qrtr.ko \
+    qrtr-smd.ko \
     smp2p.ko \
     qcom_pil_info.ko \
     qcom_ramdump.ko \
@@ -48,6 +49,9 @@ XPENG_RECOVERY_ADSP_MODULES := \
     mdt_loader.ko \
     qcom_q6v5_pas.ko \
     xpeng_rproc_boot.ko \
+    bm_adsp_ulog.ko \
+    mmi_charger.ko \
+    qti_glink_charger.ko \
     qti_battery_charger.ko
 
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES := \

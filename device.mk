@@ -476,3 +476,4 @@ PRODUCT_COPY_FILES += \
 
 # Inherit from standalone xpeng 6.6 vendor blobs
 $(call inherit-product, vendor/motorola/xpeng/xpeng-vendor.mk)
+$(call inherit-product-if-exists, vendor/motorola/MotCamera4/motcamera4.mk)

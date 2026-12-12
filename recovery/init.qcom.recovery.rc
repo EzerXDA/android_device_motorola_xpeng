@@ -38,8 +38,9 @@ on fs
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
 
     # Load ADSP firmware for PMIC battery charger (matches 6.6 firmware_class.path)
-    mkdir /vendor/firmware_mnt 0755 root root
-    mount ext4 /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /vendor/firmware_mnt ro noload,context=u:object_r:firmware_file:s0
+    wait /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix}
+    restorecon /vendor/firmware_mnt
+    mount ext4 /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /vendor/firmware_mnt ro nosuid nodev noload,context=u:object_r:firmware_file:s0
     write /sys/kernel/boot_adsp/boot 1
 
 on boot

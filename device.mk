@@ -219,6 +219,10 @@ PRODUCT_COPY_FILES += \
     vendor/motorola/xpeng/proprietary/vendor/firmware/novatek_ts-NT36675-21101302-6044-xpeng.bin:$(TARGET_COPY_OUT_RECOVERY)/root/lib/firmware/novatek_ts-NT36675-21101302-6044-xpeng.bin \
     vendor/motorola/xpeng/proprietary/vendor/firmware/mp_novatek_ts-NT36675-21101302-6044-xpeng.bin:$(TARGET_COPY_OUT_RECOVERY)/root/lib/firmware/mp_novatek_ts-NT36675-21101302-6044-xpeng.bin
 
+# Pre-create /vendor/firmware_mnt mountpoint in recovery ramdisk (init cannot mkdir inside vendor_file in Enforcing)
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/recovery/firmware_mnt.keep:$(TARGET_COPY_OUT_RECOVERY)/root/vendor/firmware_mnt/.keep
+
 # 6.6 ODM board init, GPU Vulkan 1.3 configs, ueventd, audio and permissions
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/odm/etc/audio_policy_configuration.xml:$(TARGET_COPY_OUT_ODM)/etc/audio_policy_configuration.xml \

@@ -209,10 +209,6 @@ PRODUCT_PACKAGES += \
     init.oem.fingerprint2.sh \
     load_touch.sh.recovery
 
-# 6.6 kernel modules.softdep for vendor_modprobe.sh ordering
-PRODUCT_COPY_FILES += \
-    device/motorola/xpeng-kernel/vendor_dlkm/modules.softdep:$(TARGET_COPY_OUT_VENDOR_DLKM)/lib/modules/modules.softdep
-
 # Recovery touch firmware (kernel firmware loader searches /lib/firmware in recovery)
 PRODUCT_COPY_FILES += \
     vendor/motorola/xpeng/proprietary/vendor/firmware/novatek_ts-NT36675-21101302-6044-xpeng.bin:$(TARGET_COPY_OUT_RECOVERY)/root/lib/firmware/novatek_ts-NT36675-21101302-6044-xpeng.bin \

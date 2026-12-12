@@ -34,12 +34,21 @@ allow vendor_init vendor_gles_data_file:dir { search write add_name getattr seta
 allow vendor_init vendor_gles_data_file:file { create write open getattr setattr };
 
 # Processes loading the Adreno 762.43 Vulkan/GLES driver traverse /data/vendor/gpu/
+# (Treble domain.te forbids non-app coredomains from searching vendor_gles_data_file:dir;
+# apps and vendor HALs get full qgl/esx_config access, while core daemons use driver defaults quietly.)
 allow {
     appdomain
-    bootanim
-    cameraserver
     hal_camera_default
     hal_graphics_composer_default
+} vendor_data_file:dir search;
+allow {
+    appdomain
+    hal_camera_default
+    hal_graphics_composer_default
+} vendor_gles_data_file:dir search;
+dontaudit {
+    bootanim
+    cameraserver
     mediaserver
     surfaceflinger
     system_server

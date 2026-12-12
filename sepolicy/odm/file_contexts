@@ -1,0 +1,9 @@
+# xpeng 6.6 ODM file_contexts
+/odm/firmware(/.*)?                      u:object_r:firmware_file:s0
+
+# Upstream fastrpc (6.6): per-DSP nodes instead of downstream /dev/adsprpc-smd{,-secure}
+/dev/fastrpc-(adsp|cdsp|sdsp)            u:object_r:vendor_qdsp_device:s0
+/dev/fastrpc-(adsp|cdsp|sdsp)-secure     u:object_r:vendor_xdsp_device:s0
+
+# /dev/ntsync: NT synchronization primitives (Wine/Proton)
+/dev/ntsync                              u:object_r:ntsync_device:s0

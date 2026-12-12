@@ -1,0 +1,80 @@
+# xpeng 6.6 SELinux rules (translated from bootable 6.6 odm_sepolicy.cil)
+
+# vendor_modprobe sets vendor.all.modules.ready and loads 6.6 vendor_dlkm modules
+set_prop(vendor_modprobe, vendor_modprobe_prop)
+allow vendor_modprobe self:capability { net_admin };
+allow vendor_modprobe self:capability2 { perfmon };
+allow vendor_modprobe self:perf_event { cpu };
+allow vendor_modprobe self:key { write };
+allow vendor_modprobe kmsg_debug_device:chr_file { write ioctl };
+dontaudit vendor_modprobe self:capability { sys_admin };
+
+# init.xpeng66.rc reads vendor.all.modules.ready
+get_prop(vendor_init, vendor_modprobe_prop)
+
+# CamX property walk noise
+dontaudit hal_camera_default property_type:file r_file_perms;
+
+# thermal-engine-v2 (bronco)
+allow vendor_thermal-engine self:netlink_generic_socket create_socket_perms_no_ioctl;
+dontaudit vendor_thermal-engine self:capability { sys_ptrace };
+dontaudit vendor_thermal-engine domain:dir { search getattr };
+dontaudit vendor_thermal-engine domain:file r_file_perms;
+
+# init bind mounts: a660_sqe.fw, qgl_config.txt, esx_config.txt, fastrpc libs, fingerprint hide
+allow init firmware_file:file mounton;
+allow init vendor_configs_file:file mounton;
+allow init vendor_data_file:file mounton;
+allow init vendor_gles_data_file:file mounton;
+allow init same_process_hal_file:file mounton;
+allow init vendor_file:file mounton;
+
+# vendor_init creates /data/vendor/gpu/{qgl,esx}_config.txt bind targets
+allow vendor_init vendor_gles_data_file:dir { search write add_name getattr setattr open };
+allow vendor_init vendor_gles_data_file:file { create write open getattr setattr };
+
+# Processes loading the Adreno 762.43 Vulkan/GLES driver traverse /data/vendor/gpu/
+allow {
+    appdomain
+    bootanim
+    cameraserver
+    hal_camera_default
+    hal_graphics_composer_default
+    mediaserver
+    surfaceflinger
+    system_server
+} vendor_gles_data_file:dir search;
+allow {
+    appdomain
+    bootanim
+    cameraserver
+    hal_camera_default
+    hal_graphics_composer_default
+    mediaserver
+    surfaceflinger
+    system_server
+} vendor_configs_file:file r_file_perms;
+
+# Silence kernel direct persist/net_bind_service noise (aw882xx falls back to ueventd)
+dontaudit kernel mnt_vendor_file:dir search;
+dontaudit kernel vendor_persist_audio_file:dir search;
+dontaudit kernel vendor_persist_audio_file:file r_file_perms;
+dontaudit kernel self:capability net_bind_service;
+
+# init.kernel.post_boot.sh sets read_ahead_kb
+allow vendor_qti_init_shell sysfs_devices_block:file { write open };
+
+# Upstream 6.6 FastRPC userspace (quic/fastrpc) uses dma-buf system heap
+allow {
+    vendor_adsprpcd
+    vendor_audioadsprpcd
+    vendor_cdsprpcd
+    vendor_sensors
+    vendor_vppservice
+} dmabuf_system_heap_device:chr_file { read open ioctl getattr map };
+
+# QTI USB HAL lists /sys/class/udc
+allow vendor_hal_usb_qti sysfs_udc:dir r_dir_perms;
+
+# /dev/ntsync for Wine/Proton apps
+allow untrusted_app_all ntsync_device:chr_file rw_file_perms;

@@ -1,0 +1,57 @@
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+
+# Prebuilt Linux 6.6 kernel artifacts (Image, dtbs, headers, vendor_dlkm, vendor_ramdisk).
+XPENG_KERNEL_DIST ?= device/motorola/xpeng-kernel
+xpeng_kernel_files := \
+    Image \
+    dtbs/xpeng.dtb \
+    dtbs/dtbo.img \
+    kernel-headers/linux/version.h \
+    display-uapi/kernel-headers/display/drm/msm_drm_pp.h \
+    display-uapi/kernel-headers/display/drm/sde_drm.h \
+    vendor_dlkm/modules.load \
+    vendor_dlkm/modules.softdep \
+    vendor_ramdisk/modules.load \
+    vendor_ramdisk/modules.load.recovery
+
+xpeng_kernel_missing := $(foreach f,$(xpeng_kernel_files),$(if $(wildcard $(XPENG_KERNEL_DIST)/$(f)),,$(f)))
+ifneq ($(strip $(xpeng_kernel_missing)),)
+$(error xpeng 6.6 dist is incomplete. Missing $(xpeng_kernel_missing))
+endif
+
+TARGET_KERNEL_VERSION := 6.6
+TARGET_KERNEL_SOURCE :=
+TARGET_KERNEL_CONFIG :=
+TARGET_FORCE_PREBUILT_KERNEL := true
+TARGET_PREBUILT_KERNEL := $(XPENG_KERNEL_DIST)/Image
+TARGET_PREBUILT_KERNEL_HEADERS := $(XPENG_KERNEL_DIST)/kernel-headers
+TARGET_BOARD_KERNEL_HEADERS += $(XPENG_KERNEL_DIST)/display-uapi/kernel-headers
+BOARD_PREBUILT_DTBIMAGE_DIR := $(XPENG_KERNEL_DIST)/dtbs
+BOARD_PREBUILT_DTBOIMAGE := $(XPENG_KERNEL_DIST)/dtbs/dtbo.img
+
+# Kernel modules (vendor_dlkm + vendor_ramdisk)
+BOARD_VENDOR_KERNEL_MODULES := $(wildcard $(XPENG_KERNEL_DIST)/vendor_dlkm/*.ko)
+BOARD_VENDOR_KERNEL_MODULES_LOAD := $(strip $(shell cat $(XPENG_KERNEL_DIST)/vendor_dlkm/modules.load))
+BOARD_VENDOR_KERNEL_MODULES_BLOCKLIST_FILE := $(wildcard $(XPENG_KERNEL_DIST)/vendor_dlkm/modules.blocklist)
+
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(wildcard $(XPENG_KERNEL_DIST)/vendor_ramdisk/*.ko)
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(strip $(shell cat $(XPENG_KERNEL_DIST)/vendor_ramdisk/modules.load))
+BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(strip $(shell cat $(XPENG_KERNEL_DIST)/vendor_ramdisk/modules.load.recovery))
+BOOT_KERNEL_MODULES := $(BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD)
+
+ifneq ($(strip $(filter-out $(notdir $(BOARD_VENDOR_KERNEL_MODULES)),$(BOARD_VENDOR_KERNEL_MODULES_LOAD))),)
+$(error xpeng 6.6 vendor_dlkm module list contains files missing from dist)
+endif
+ifneq ($(strip $(filter-out $(notdir $(BOARD_VENDOR_RAMDISK_KERNEL_MODULES)),$(BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD) $(BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD))),)
+$(error xpeng 6.6 ramdisk module list contains files missing from dist)
+endif
+
+# Separate ODM and VENDOR_DLKM logical partitions (EROFS)
+AB_OTA_PARTITIONS += odm vendor_dlkm
+BOARD_MOT_DP_GROUP_PARTITION_LIST += odm vendor_dlkm
+TARGET_COPY_OUT_ODM := odm
+BOARD_ODMIMAGE_FILE_SYSTEM_TYPE := erofs
+TARGET_COPY_OUT_VENDOR_DLKM := vendor_dlkm
+BOARD_VENDOR_DLKMIMAGE_FILE_SYSTEM_TYPE := erofs

@@ -1,0 +1,75 @@
+# xpeng (moto g200) on the 5.10 kernel: board init on top of the LineageOS vendor
+# (the vendor's own files carry the 5.10 replacements, tools/repack/build-vendor.sh).
+# The Adreno driver, fingerprint and GNSS have their own init.xpeng.*.rc /
+# loc-launcher.rc next to this one.
+
+# CPU governor walt from early-init, as Moto's 5.10 vendor (bronco
+# init.mmi.overlay.rc): the DT bootargs boot with performance, and until the
+# post-boot script switched governors the Power HAL (class hal) failed every
+# write to the policies' walt/* tunables. sched-walt is a first-stage module.
+on early-init
+    write /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor walt
+    write /sys/devices/system/cpu/cpu4/cpufreq/scaling_governor walt
+    write /sys/devices/system/cpu/cpu7/cpufreq/scaling_governor walt
+
+# GKI 2.0 module loading as QTI's 5.10 vendor (bronco init.qti.kernel.rc): the
+# first-stage modules come from vendor_boot's /lib/modules/modules.load, the rest
+# from /vendor_dlkm/lib/modules/modules.load, loaded in parallel by
+# vendor_modprobe.sh (QTI's 5.10 script in the vendor image; /vendor/lib/modules
+# links to vendor_dlkm's). Ordering beyond symbol dependencies is in
+# modules.softdep (port-notes/vendor_dlkm/modules.softdep). Nothing here lists
+# modules any more: they live with vendor_dlkm (tools/build-vendor-dlkm.sh).
+# Started on post-fs, not early-init as bronco: some of ours read firmware at
+# probe (ipam: ipa_fws.mdt) from /vendor/firmware_mnt, mounted by mount_all on
+# fs. Init waits for them right there, before the DSPs boot (early-boot).
+service vendor.modprobe /vendor/bin/vendor_modprobe.sh
+    class main
+    user root
+    group root system
+    disabled
+    stdio_to_kmsg
+    seclabel u:r:vendor_modprobe:s0
+    oneshot
+
+on post-fs
+    start vendor.modprobe
+    wait_for_prop vendor.all.modules.ready 1
+    # LiveDisplay (vendor.lineage.livedisplay-service.sysfs) aborts unless it can
+    # open dsi-display-primary/hbm as system. Its rc chowns the nodes on init (on
+    # 5.4 msm_drm was built in) and on boot (a queued trigger that runs after
+    # class_start hal started it); msm_drm is a module loaded just above, so
+    # chown them here ("trigger" would queue behind the whole late-init chain)
+    chown system system /sys/devices/platform/soc/soc:qcom,dsi-display-primary/acl
+    chown system system /sys/devices/platform/soc/soc:qcom,dsi-display-primary/cabc
+    chown system system /sys/devices/platform/soc/soc:qcom,dsi-display-primary/dc
+    chown system system /sys/devices/platform/soc/soc:qcom,dsi-display-primary/hbm
+
+# Moto charger stack (tools/build-charger.sh, port-notes/power/CHARGER.md) on QTI's
+# qti_battery_charger: mmi_charger (policy; force_charging_disable for LineageOS
+# charging control), qti_glink_charger (OEM pmic_glink channel to the ADSP
+# charger), bm_adsp_ulog, qpnp_adaptive_charge. Not with vendor_dlkm's
+# modules.load: init waits for those on post-fs, before the DSPs boot on
+# early-boot, and with these four the boot hung on the logo (a load waited on
+# the ADSP charger). Background from early-boot, after the DSPs start (the glink
+# clients defer until the ADSP channel is up), so force_charging_disable exists
+# by the time the vendor's init.mmi.rc (on boot) waits 5 s for it and hands it to
+# system for the LineageOS health HAL; the boot_completed chown/chmod repeats
+# that in case the file came later.
+on early-boot
+    exec_background u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor_dlkm/lib/modules bm_adsp_ulog mmi_charger qti_glink_charger qpnp_adaptive_charge
+
+on property:sys.boot_completed=1
+    chmod 0664 /sys/class/power_supply/battery/device/force_charging_disable
+    chown system system /sys/class/power_supply/battery/device/force_charging_disable
+
+# SSR: QTI 5.10 qcom_q6v5_pas probes with recovery disabled, and a crash of a
+# DSP or the modem then panics the phone. The 5.4 vendor asks for RELATED
+# (restart only that subsystem) on the msm_subsys nodes at early-boot
+# (init.qcom.rc:79-84; xpeng_rproc_boot maps it for the modem); this is the
+# 5.10 form, as bronco's init.qcom.rc. The 4 indices are adsp/cdsp/slpi/mss
+# in whatever order they probed.
+on early-boot
+    write /sys/class/remoteproc/remoteproc0/recovery enabled
+    write /sys/class/remoteproc/remoteproc1/recovery enabled
+    write /sys/class/remoteproc/remoteproc2/recovery enabled
+    write /sys/class/remoteproc/remoteproc3/recovery enabled

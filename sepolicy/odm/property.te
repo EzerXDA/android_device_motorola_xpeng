@@ -1,0 +1,2 @@
+# vendor_modprobe.sh sets vendor.all.modules.ready when vendor_dlkm modules.load finishes
+vendor_internal_prop(vendor_modprobe_prop)

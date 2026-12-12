@@ -1,0 +1,2 @@
+# xpeng 6.6: vendor_modprobe.sh -> init.xpeng.rc wait_for_prop
+vendor.all.modules.ready    u:object_r:vendor_modprobe_prop:s0 exact bool

@@ -1,0 +1,2 @@
+# /dev/ntsync (vendor_dlkm ntsync.ko)
+type ntsync_device, dev_type, mlstrustedobject;

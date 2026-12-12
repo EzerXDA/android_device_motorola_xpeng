@@ -87,3 +87,6 @@ allow vendor_hal_usb_qti sysfs_udc:dir r_dir_perms;
 
 # /dev/ntsync for Wine/Proton apps
 allow untrusted_app_all ntsync_device:chr_file rw_file_perms;
+
+# Power HAL thread priority tuning
+allow hal_power_default self:capability { sys_nice };

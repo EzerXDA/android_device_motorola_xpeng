@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The PenguinOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="penguin_maintainer" translatable="false">EzerMod</string>
+    <string name="config_device_soc_name" translatable="false">Qualcomm Snapdragon 888+ 5G</string>
+    <string name="config_device_display_size" translatable="false">6.8"</string>
+    <string name="config_device_camera_spec" translatable="false">108MP + 13MP + 2MP • 16MP Front</string>
+</resources>

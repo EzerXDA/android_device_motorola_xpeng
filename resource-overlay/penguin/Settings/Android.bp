@@ -1,0 +1,9 @@
+//
+// SPDX-FileCopyrightText: The PenguinOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+runtime_resource_overlay {
+    name: "SettingsResPenguinDevice",
+    product_specific: true,
+}

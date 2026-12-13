@@ -107,6 +107,11 @@ PRODUCT_PACKAGES += \
     SystemUIResDevice \
     WifiResDevice
 
+ifneq ($(wildcard packages/apps/Settings/res/values/penguin_strings.xml),)
+PRODUCT_PACKAGES += \
+    SettingsResPenguinDevice
+endif
+
 # A/B
 ifeq ($(TARGET_IS_VAB),true)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota.mk)

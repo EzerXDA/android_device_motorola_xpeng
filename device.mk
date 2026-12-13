@@ -42,7 +42,7 @@ $(call soong_config_set,ufsbsg,ufsframework,bsg)
 # Motorola-tuned values that QTI display/audio/usb makefiles also set in PRODUCT_PROPERTY_OVERRIDES.
 # Placed before aospa-target.mk so, with BUILD_BROKEN_DUP_SYSPROP, these values win over QTI defaults.
 PRODUCT_PROPERTY_OVERRIDES += \
-    debug.sf.enable_gl_backpressure=false \
+    debug.sf.enable_gl_backpressure=1 \
     debug.sf.enable_hwc_vds=1 \
     debug.sf.high_fps_early_gl_phase_offset_ns=-4000000 \
     debug.sf.high_fps_late_sf_phase_offset_ns=-4000000 \
@@ -110,7 +110,15 @@ PRODUCT_PACKAGES += \
 ifneq ($(wildcard packages/apps/Settings/res/values/penguin_strings.xml),)
 PRODUCT_PACKAGES += \
     SettingsResPenguinDevice
+
+PRODUCT_DEXPREOPT_SPEED_APPS += \
+    PenguinSystemUI
 endif
+
+# Pre-compile critical UI apps in speed mode for lower launch/scroll latency
+PRODUCT_DEXPREOPT_SPEED_APPS += \
+    Settings \
+    SystemUI
 
 # A/B
 ifeq ($(TARGET_IS_VAB),true)

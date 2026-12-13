@@ -1,0 +1,36 @@
+# AOSPA / PenguinOS vendor SELinux rules for xpeng (Linux 6.6)
+
+# USB HAL reads the controller state
+allow vendor_hal_usb_qti vendor_sysfs_usb_controller:dir search;
+allow vendor_hal_usb_qti vendor_sysfs_usb_controller:file r_file_perms;
+
+# Init scripts set VM swappiness; silence redundant persist.vendor.camera setprop
+dontaudit vendor_init vendor_persist_camera_prop:property_service set;
+allow vendor_init vendor_proc_swappiness:file w_file_perms;
+allow vendor_qti_init_shell vendor_proc_swappiness:file w_file_perms;
+
+# NFC HAL debug mask property
+set_prop(hal_nfc_default, vendor_nfc_prop)
+
+# Location daemon stops its XTRA helper
+allow vendor_location vendor_location_xtra_daemon:process signal;
+
+# Battery current for framework charging info
+r_dir_file(system_server, vendor_sysfs_battery_supply)
+
+# RIL creates oma_dm_update under /mnt/vendor/persist/mdm
+allow rild vendor_persist_mdm_file:file create_file_perms;
+
+# QTI poweroptservice AIDL binder registration with servicemanager
+allow servicemanager vendor_hal_poweroptservice_qti:binder call;
+
+# Allow mediaserver to read vendor display properties
+get_prop(mediaserver, vendor_display_prop)
+
+# Silence non-critical QTI / legacy vendor probes in enforcing mode
+dontaudit hal_fingerprint_default system_data_root_file:dir write;
+dontaudit system_server vendor_hal_snapx_service:service_manager find;
+dontaudit appdomain vendor_hal_perf2_service:service_manager find;
+dontaudit appdomain vendor_hal_qspmhal_service:service_manager find;
+dontaudit appdomain vendor_dpmd:unix_stream_socket connectto;
+dontaudit crash_dump vendor_proc_shs:dir search;

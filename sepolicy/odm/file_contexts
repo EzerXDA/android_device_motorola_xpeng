@@ -1,0 +1,5 @@
+# xpeng 6.6 ODM file_contexts
+/odm/firmware(/.*)?                      u:object_r:firmware_file:s0
+
+# /dev/ntsync: NT synchronization primitives (Wine/Proton)
+/dev/ntsync                              u:object_r:ntsync_device:s0

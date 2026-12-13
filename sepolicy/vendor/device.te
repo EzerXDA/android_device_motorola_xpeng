@@ -12,8 +12,9 @@ allow vendor_qti_init_shell vendor_proc_swappiness:file w_file_perms;
 # NFC HAL debug mask property
 set_prop(hal_nfc_default, vendor_nfc_prop)
 
-# Location daemon stops its XTRA helper
+# Location daemon stops its XTRA and SLIM helpers
 allow vendor_location vendor_location_xtra_daemon:process signal;
+allow vendor_location vendor_location_slim_daemon:process sigkill;
 
 # Battery current for framework charging info
 r_dir_file(system_server, vendor_sysfs_battery_supply)
@@ -33,4 +34,7 @@ dontaudit system_server vendor_hal_snapx_service:service_manager find;
 dontaudit appdomain vendor_hal_perf2_service:service_manager find;
 dontaudit appdomain vendor_hal_qspmhal_service:service_manager find;
 dontaudit appdomain vendor_dpmd:unix_stream_socket connectto;
+dontaudit vendor_dpmd default_android_service:service_manager find;
+dontaudit vendor_dpmd default_android_hwservice:hwservice_manager find;
+dontaudit vendor_init media_rw_data_file:file getattr;
 dontaudit crash_dump vendor_proc_shs:dir search;

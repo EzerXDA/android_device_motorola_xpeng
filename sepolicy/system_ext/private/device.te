@@ -1,3 +1,8 @@
-# Silence harmless QTI GPP and AOSP audio_config property probes in enforcing mode
+# Allow system_server (android.display) to read WFD system properties
+get_prop(system_server, vendor_wfd_sys_prop)
+
+# Silence harmless QTI/AOSP probes and user-build JDWP trade-in socket denials
 dontaudit { cameraserver mediaserver } vendor_sys_gpp_prop:file read;
 dontaudit appdomain audio_config_prop:file read;
+dontaudit appdomain adbd_tradeinmode:unix_stream_socket connectto;
+dontaudit platform_app { bluetooth_lea_prop usb_uvc_enabled_prop }:file read;

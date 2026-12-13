@@ -1,0 +1,35 @@
+# xpeng 6.6, GPU=kgsl only (6.6/partitions/odm-kgsl, build-odm66.sh). Replaces the 5.10 release odm's
+# init.xpeng.gpu.rc (GPU=kgsl build-odm66.sh deletes it with gpu/ and libxpeng_camns.so, odm66-kgsl.remove):
+# the Adreno 762.43 drivers are installed in /vendor (GPU=kgsl build-vendor66.sh), so there is no overlay, and the
+# camera provider runs them too (its OpenCL users are fixed in vendor, tools/glpatch/camera-cl-nv12-512.py), so
+# there is no camera namespace. What stays from the release file is below. 6.6/port-notes/release/KGSL-STABLE.md
+on post-fs
+    # The 762.43 package's system.prop: no GL driver preload in zygote.
+    setprop ro.zygote.disable_gl_preload 1
+    # a660 SQE microcode: linux-firmware's (0x016dc112) over the firmware partition's (0x016dc094, still the one in
+    # Qualcomm's 2025 Android releases). kgsl reads it at the GPU's first open via firmware_class.path.
+    mount none /odm/firmware/a660_sqe.fw /vendor/firmware_mnt/image/a660_sqe.fw bind
+
+# Settings files of the 762.43 drivers, bound read-only over the files they read before zygote starts:
+#  - /odm/etc/qgl_config.txt -> /data/vendor/gpu/qgl_config.txt (Vulkan: the 1.3 path the driver keeps off on A6xx,
+#    hidden extensions that pass tools/vkprobe/vkx/vkexttest). Off: setprop persist.debug.xpeng.vk13 0 + reboot.
+#  - /odm/etc/esx_config.txt -> /data/vendor/gpu/esx_config.txt (GLES, same name-hash keys: astc_sliced_3d,
+#    fragment_shading_rate). Off: setprop persist.debug.xpeng.esx 0 + reboot.
+# The bind targets are created with write (init will not copy from /dev/null: "Skipping insecure file") while
+# the directory is still root's: vendor_init runs as root without CAP_DAC_OVERRIDE (SELinux denies it, not
+# audited). Then the directory goes to system:graphics. The bare targets hold "0", which both drivers ignore.
+on post-fs-data
+    mkdir /data/vendor/gpu 0755 root root
+    write /data/vendor/gpu/qgl_config.txt 0
+    write /data/vendor/gpu/esx_config.txt 0
+    chmod 0644 /data/vendor/gpu/qgl_config.txt
+    chmod 0644 /data/vendor/gpu/esx_config.txt
+    chown system graphics /data/vendor/gpu
+    mount none /odm/etc/qgl_config.txt /data/vendor/gpu/qgl_config.txt bind
+    mount none /odm/etc/esx_config.txt /data/vendor/gpu/esx_config.txt bind
+
+on property:persist.debug.xpeng.vk13=0
+    umount /data/vendor/gpu/qgl_config.txt
+
+on property:persist.debug.xpeng.esx=0
+    umount /data/vendor/gpu/esx_config.txt

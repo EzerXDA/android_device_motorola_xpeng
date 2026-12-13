@@ -1,0 +1,87 @@
+# xpeng 6.6 port, odm_b only (6.6/partitions/build-odm66.sh; 5.10's odm_a never has it).
+# Boot progress markers in the kernel log: with no display and possibly no adb, the
+# kernel log (pstore console-ramoops after a warm reset, or dmesg from the 6.6 recovery
+# when the boot watchdog sends the phone there) shows how far Android got.
+# 6.6/port-notes/m3/userspace.md §3. init.xpeng.rc (the 5.10 board init) is parsed first,
+# so the post-fs marker below prints after its wait_for_prop vendor.all.modules.ready.
+# Every ${prop} has a :- default: init skips a write whose property is unset.
+
+on early-init
+    write /dev/kmsg "xpeng66: early-init (odm_b, fstab ${ro.boot.fstab_suffix:-none}, selinux ${ro.boot.selinux:-unset})"
+
+on post-fs
+    write /dev/kmsg "xpeng66: post-fs done, vendor.all.modules.ready=${vendor.all.modules.ready:-unset}"
+
+on post-fs-data
+    write /dev/kmsg "xpeng66: post-fs-data (/data mounted, ro.crypto.state=${ro.crypto.state:-unset})"
+
+on property:init.svc.adbd=running
+    write /dev/kmsg "xpeng66: adbd running, sys.usb.config=${sys.usb.config:-unset}"
+
+on property:sys.usb.state=*
+    write /dev/kmsg "xpeng66: sys.usb.state=${sys.usb.state}"
+
+on property:init.svc.zygote=running
+    write /dev/kmsg "xpeng66: zygote running"
+
+on property:sys.boot_completed=1
+    write /dev/kmsg "xpeng66: sys.boot_completed=1"
+    # The boot made it: stop the M3 boot watchdog (xpeng_bootwd.ko) and clear the prearmed
+    # restart_reason=recovery, so a plain reboot/power-off from Android boots Android again (or
+    # off-mode charging) instead of recovery (2026-11-14). A panic still writes recovery.
+    write /sys/module/xpeng_bootwd/parameters/timeout_s 0
+    write /sys/module/xpeng_bootwd/parameters/clear_reason 1
+
+# Fallback cancel of the M3 boot watchdog (xpeng_bootwd.ko, vendor_boot) when `adb root` is
+# refused: `adb shell setprop debug.xpeng_bootwd.cancel 1` (tools/k66/m3-unattended.sh tries
+# it). init writes 0 = cancel the timer; restart_reason stays "recovery" (state param).
+# 6.6/port-notes/m3/unattended.md, build.md.
+on property:debug.xpeng_bootwd.cancel=1
+    write /sys/module/xpeng_bootwd/parameters/timeout_s 0
+    write /dev/kmsg "xpeng66: bootwd cancel requested via debug.xpeng_bootwd.cancel"
+
+# xpeng 6.6 FastRPC userspace: the vendor's 5.4-era lib{a,c,s}dsprpc speak the legacy /dev/adsprpc-smd ABI only; the
+# 6.6 driver (M6 dsp-kernel) is the upstream ABI. QCOM's open-source quic/fastrpc build (tools/k66/build-fastrpc-user.sh)
+# replaces them by bind mount before the vendor rpc daemons start (6.6/port-notes/fastrpc/FASTRPC-6.6.md).
+on post-fs
+    mount none /odm/lib64/fastrpc/libadsprpc.so /vendor/lib64/libadsprpc.so bind
+    mount none /odm/lib64/fastrpc/libcdsprpc.so /vendor/lib64/libcdsprpc.so bind
+    mount none /odm/lib64/fastrpc/libsdsprpc.so /vendor/lib64/libsdsprpc.so bind
+    mount none /odm/lib64/fastrpc/libadsp_default_listener.so /vendor/lib64/libadsp_default_listener.so bind
+    mount none /odm/lib64/fastrpc/libcdsp_default_listener.so /vendor/lib64/libcdsp_default_listener.so bind
+    write /dev/kmsg "xpeng66: fastrpc userspace (quic/fastrpc) bound over /vendor/lib64"
+
+# xpeng 6.6 M8 Wi-Fi (6.6/port-notes/m8/wifi.md): cnss2 + wlan are vendor_dlkm modules.extra (ADSP guard).
+# cnss2 first (its probe creates fs_ready; the vendor init.target.rc write at post-fs-data runs before this
+# and finds no node), then cold boot calibration, then the host driver in the background (it waits for
+# PCIe enumeration and the CBC, 5.10 recipe).
+on post-fs-data
+    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor_dlkm/lib/modules cnss2
+    wait /sys/devices/platform/soc/b0000000.qcom,cnss-qca6490/fs_ready 5
+    write /sys/devices/platform/soc/b0000000.qcom,cnss-qca6490/fs_ready 1
+    exec_background u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor_dlkm/lib/modules wlan
+    write /dev/kmsg "xpeng66: wifi cnss2 loaded, wlan loading"
+
+# xpeng 6.6 M9 audio (6.6/port-notes/m9/integrate.md): vendor_dlkm modules.extra members of the ADSP guard that the
+# lahaina sound card waits for. slim-qcom-ngd-ctrl: LPASS SLIMbus NGD -> btfmslim_slave (BT SCO / A2DP offload codec,
+# qcom,wcn-bt = 1). qcom-hv-haptics: PM8350B haptics; its hap_swr_slave_reg supplies the swr-haptics SoundWire slave
+# in the card's codec list (M12 owns the vibrator itself). Both wait on the ADSP (NGD: QMI/PDR; haptics: battery
+# charger glink), so they load here, after vendor_modprobe.sh, in the background (5.10 recipe as cnss2/wlan).
+on post-fs-data
+    exec_background u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor_dlkm/lib/modules slim-qcom-ngd-ctrl qcom-hv-haptics
+    write /dev/kmsg "xpeng66: audio slim-qcom-ngd-ctrl + qcom-hv-haptics loading"
+
+# Off-mode charging (2026-11-14). The vendor starts the ADSP for charger mode at `on init`
+# (init.target.rc: write /sys/kernel/boot_adsp/boot 1), but on 6.6 that node comes from
+# xpeng_rproc_boot in vendor_dlkm, loaded later: the write hit nothing, the ADSP never booted,
+# qti_battery_charger never registered "battery", the charger UI showed "?" and shut down (then
+# came back in charger mode: loop). Start it once the modules are in, load the Moto charger stack
+# (normally loaded by init.xpeng.rc on early-boot, which charger mode does not run), and restart the
+# charger UI after the battery appears (the health HAL scans power_supply only at start).
+on property:vendor.all.modules.ready=1 && property:ro.boot.mode=charger
+    write /dev/kmsg "xpeng66: charger mode: boot ADSP"
+    write /sys/kernel/boot_adsp/boot 1
+    exec_background u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor_dlkm/lib/modules bm_adsp_ulog mmi_charger qti_glink_charger qpnp_adaptive_charge
+    wait /sys/class/power_supply/battery/capacity 20
+    write /dev/kmsg "xpeng66: charger mode: battery ${ro.boot.mode:-?} ready, restarting vendor.charger"
+    restart vendor.charger

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- xpeng: Vulkan 1.3 (0x403000) with the Adreno 762.43 driver over /vendor/lib64
+     (port-notes/gfx/GPU-DRIVER.md); the vendor's 1_1 file stays, PackageManager keeps
+     the highest version. -->
+<permissions>
+    <feature name="android.hardware.vulkan.version" version="4206592" />
+</permissions>

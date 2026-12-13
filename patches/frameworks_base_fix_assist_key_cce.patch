@@ -1,0 +1,56 @@
+From 3e75adf0df43485f1af5b91f87cf89f64f58f4fa Mon Sep 17 00:00:00 2001
+From: Ezermod <192820865+EzerXDA@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 05:31:41 -0300
+Subject: [PATCH] PhoneWindowManager: Avoid casting non-KeyEvent msg.obj in
+ PolicyHandler
+
+PolicyHandler.handleMessage() unconditionally casts msg.obj to KeyEvent, causing a system_server ClassCastException (Long cannot be cast to KeyEvent) and soft reboot when pressing the hardware Assist button (MSG_LAUNCH_ASSIST).
+---
+ .../com/android/server/policy/PhoneWindowManager.java    | 9 ++++++---
+ 1 file changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.java b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+index b7ae2ab..c705ea8 100644
+--- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
++++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+@@ -785,7 +785,6 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+ 
+         @Override
+         public void handleMessage(Message msg) {
+-            KeyEvent event = (KeyEvent) msg.obj;
+             switch (msg.what) {
+                 case MSG_DISPATCH_MEDIA_KEY_WITH_WAKE_LOCK:
+                     dispatchMediaKeyWithWakeLock((KeyEvent)msg.obj);
+@@ -837,10 +836,12 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+                     final int userId = mUserManagerInternal.getUserAssignedToDisplay(displayId2);
+                     mAutofillManagerInternal.onBackKeyPressed(userId);
+                     break;
+-                case MSG_SYSTEM_KEY_PRESS:
++                case MSG_SYSTEM_KEY_PRESS: {
++                    KeyEvent event = (KeyEvent) msg.obj;
+                     sendSystemKeyToStatusBar(event);
+                     event.recycle();
+                     break;
++                }
+                 case MSG_HANDLE_ALL_APPS:
+                     KeyEvent keyEvent = (KeyEvent) msg.obj;
+                     if (isKeyEventForCurrentUser(keyEvent.getDisplayId(), keyEvent.getKeyCode(),
+@@ -863,12 +864,14 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+                     mDeferredKeyActionExecutor.setActionsExecutable(keyCode, downTime);
+                     mSingleKeyGestureDetector.notifyUnhandledKey(keyCode, downTime);
+                     break;
+-                case MSG_DISPATCH_VOLKEY_WITH_WAKE_LOCK:
++                case MSG_DISPATCH_VOLKEY_WITH_WAKE_LOCK: {
++                    KeyEvent event = (KeyEvent) msg.obj;
+                     mVolBtnLongPress = true;
+                     dispatchMediaKeyWithWakeLockToAudioService(event);
+                     dispatchMediaKeyWithWakeLockToAudioService(
+                             KeyEvent.changeAction(event, KeyEvent.ACTION_UP));
+                     break;
++                }
+             }
+         }
+     }
+-- 
+2.56.1.windows.2
+

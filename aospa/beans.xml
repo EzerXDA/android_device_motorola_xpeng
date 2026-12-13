@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!--
+     SPDX-FileCopyrightText: Paranoid Android
+     SPDX-License-Identifier: Apache-2.0
+-->
+<manifest>
+  <include name="../platforms/lahaina.xml" />
+
+  <remote name="github" fetch="https://github.com/" />
+
+  <!-- Replace CLO bootctrl with GKI 6.6 UFS BSG fixed bootctrl -->
+  <remove-project path="hardware/qcom/bootctrl" />
+  <project path="hardware/qcom/bootctrl" name="EzerXDA/android_hardware_qcom-caf_bootctrl" remote="github" revision="6.6-aospa" />
+
+  <!-- Device, prebuilt Linux 6.6 kernel, vendor blobs, and hardware -->
+  <project path="device/motorola/xpeng" name="EzerXDA/android_device_motorola_xpeng" remote="github" revision="6.6-aospa" />
+  <project path="device/motorola/xpeng-kernel" name="EzerXDA/android_device_motorola_xpeng-kernel" remote="github" revision="6.6-aospa" clone-depth="1" />
+  <project path="vendor/motorola/xpeng" name="EzerXDA/android_vendor_motorola_xpeng" remote="github" revision="6.6-aospa" clone-depth="1" />
+  <project path="hardware/motorola" name="Shivamingale3/android_hardware_motorola" remote="github" revision="penguin" />
+
+  <!-- Optional: Moto Camera 4 -->
+  <project path="vendor/motorola/MotCamera4" name="EzerXDA/android_vendor_motorola_MotCamera4-xpeng" remote="github" revision="lineage-24.0-6.6" clone-depth="1" />
+</manifest>

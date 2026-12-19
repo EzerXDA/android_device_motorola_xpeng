@@ -34,3 +34,7 @@ INFINITY_MAINTAINER := "EzerMod"
 TARGET_HAS_UDFPS := false
 
 WITH_GAPPS := true
+
+# Custom Unofficial OTA (EzerXDA/otaroms)
+PRODUCT_PACKAGES += \
+    UpdaterXpengOverlay

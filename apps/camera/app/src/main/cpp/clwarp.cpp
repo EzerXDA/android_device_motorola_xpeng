@@ -1,17 +1,25 @@
 #include "clwarp.h"
 
 #define CL_TARGET_OPENCL_VERSION 120
+#include <memory>
 #include <CL/cl.h>
 
+#include <memory>
 #include <dlfcn.h>
 
+#include <memory>
 #include <cstdio>
+#include <memory>
 #include <cstdlib>
+#include <memory>
 #include <cstring>
+#include <memory>
 #include <string>
+#include <memory>
 #include <vector>
 
 #ifdef __ANDROID__
+#include <memory>
 #include <android/log.h>
 #define CLW_LOG(...) __android_log_print(ANDROID_LOG_INFO, "xpcam-clwarp", __VA_ARGS__)
 #else

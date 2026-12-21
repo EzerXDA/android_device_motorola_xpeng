@@ -29,11 +29,17 @@
 #define LOG_NDEBUG 0
 #define LOG_TAG "LocSvc_MsgTask"
 
+#include <memory>
 #include <unistd.h>
+#include <memory>
 #include <MsgTask.h>
+#include <memory>
 #include <msg_q.h>
+#include <memory>
 #include <log_util.h>
+#include <memory>
 #include <loc_log.h>
+#include <memory>
 #include <loc_pla.h>
 
 namespace loc_util {

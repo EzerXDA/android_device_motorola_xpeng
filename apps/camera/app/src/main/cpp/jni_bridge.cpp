@@ -1,10 +1,16 @@
 // JNI entry points of the camera's native processing library (libxpcam.so).
+#include <algorithm>
 #include <android/bitmap.h>
+#include <algorithm>
 #include <android/log.h>
+#include <algorithm>
 #include <jni.h>
 
+#include <algorithm>
 #include <cmath>
+#include <algorithm>
 #include <cstdio>
+#include <algorithm>
 #include <string>
 
 #include "burst.h"

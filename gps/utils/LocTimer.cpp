@@ -27,19 +27,33 @@
  *
  */
 
+#include <memory>
 #include <unistd.h>
+#include <memory>
 #include <stdio.h>
+#include <memory>
 #include <stdlib.h>
+#include <memory>
 #include <time.h>
+#include <memory>
 #include <errno.h>
+#include <memory>
 #include <sys/timerfd.h>
+#include <memory>
 #include <sys/epoll.h>
+#include <memory>
 #include <log_util.h>
+#include <memory>
 #include <loc_timer.h>
+#include <memory>
 #include <LocTimer.h>
+#include <memory>
 #include <LocHeap.h>
+#include <memory>
 #include <LocThread.h>
+#include <memory>
 #include <LocSharedLock.h>
+#include <memory>
 #include <MsgTask.h>
 
 #ifdef __HOST_UNIT_TEST__

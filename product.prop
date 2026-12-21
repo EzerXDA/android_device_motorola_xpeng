@@ -26,3 +26,7 @@ ro.vendor.radio.imei.sv=20
 
 # SKU specific properties
 import /product/etc/hardware.sku.${ro.boot.hardware.sku}.prop
+
+# Bootanimation: match RGB_565 surface format and widen multithreaded decode lookahead
+persist.sys.bootanim.decode.rgb565=true
+ro.bootanim.texture_load_threads=6

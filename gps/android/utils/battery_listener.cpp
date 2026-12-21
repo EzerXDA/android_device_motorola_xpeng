@@ -33,13 +33,21 @@
 #define LOG_TAG "LocSvc_BatteryListener"
 #define LOG_NDEBUG 0
 
+#include <memory>
 #include <android/hidl/manager/1.0/IServiceManager.h>
+#include <memory>
 #include <android/hardware/health/2.1/IHealth.h>
+#include <memory>
 #include <android/hardware/health/2.1/IHealthInfoCallback.h>
+#include <memory>
 #include <healthhalutils/HealthHalUtils.h>
+#include <memory>
 #include <hidl/HidlTransportSupport.h>
+#include <memory>
 #include <mutex>
+#include <memory>
 #include <thread>
+#include <memory>
 #include <log_util.h>
 
 using android::hardware::interfacesEqual;

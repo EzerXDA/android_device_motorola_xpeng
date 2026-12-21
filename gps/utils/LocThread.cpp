@@ -26,11 +26,29 @@
  * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *
  */
+#include <memory>
+#include <algorithm>
+#include <memory>
 #include <sys/prctl.h>
+#include <memory>
+#include <algorithm>
+#include <memory>
 #include <LocThread.h>
+#include <memory>
+#include <algorithm>
+#include <memory>
 #include <string.h>
+#include <memory>
+#include <algorithm>
+#include <memory>
 #include <string>
+#include <memory>
+#include <algorithm>
+#include <memory>
 #include <thread>
+#include <memory>
+#include <algorithm>
+#include <memory>
 #include <loc_pla.h>
 
 using std::weak_ptr;

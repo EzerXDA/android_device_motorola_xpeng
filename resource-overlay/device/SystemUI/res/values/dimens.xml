@@ -6,7 +6,8 @@
 <resources>
     <!-- the padding on the start of the statusbar -->
     <dimen name="status_bar_padding_start">6dp</dimen>
-    <dimen name="status_bar_padding_end">-4dp</dimen>
+    <!-- QPR2 Compose status icons drop the 4dp system_icons end padding (-4dp -> 0dp) -->
+    <dimen name="status_bar_padding_end">0dp</dimen>
 
     <!-- the padding on the top of the statusbar (usually 0) -->
     <dimen name="status_bar_padding_top">16px</dimen>

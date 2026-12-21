@@ -1,0 +1,6 @@
+flag_value {
+  package: "com.android.systemui"
+  name: "face_unlock_default_ripple_location_fix"
+  state: ENABLED
+  permission: READ_ONLY
+}

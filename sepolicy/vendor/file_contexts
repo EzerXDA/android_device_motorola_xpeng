@@ -26,6 +26,3 @@
 
 # Vulkan wrapper HAL (xpvk/)
 /vendor/lib64/hw/vulkan\.xpvk\.so            u:object_r:same_process_hal_file:s0
-
-# GPU driver settings bind-mount point (/vendor/etc/gpu -> /data/vendor/gpu)
-/data/vendor/gpu(/.*)?                       u:object_r:vendor_gles_data_file:s0

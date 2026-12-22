@@ -337,3 +337,6 @@ persist.vendor.xpeng.thermal_profile=balanced
 # ADPF clients (powerhint_lahaina.json AdpfConfig)
 debug.hwui.use_hint_manager=true
 debug.sf.enable_adpf_cpu_hint=true
+
+# SoC
+ro.soc.model=Snapdragon 888+ 5G

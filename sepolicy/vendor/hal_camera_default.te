@@ -1,2 +1,8 @@
 # CamX walks every property area; the ones it may not read are skipped
 dontaudit hal_camera_default property_type:file { getattr map open read };
+
+allow hal_camera_default mnt_vendor_file:dir search;
+allow hal_camera_default mnt_vendor_file:file r_file_perms;
+allow hal_camera_default vendor_data_file:dir { read watch };
+allow hal_camera_default video_device:chr_file rw_file_perms;
+allow hal_camera_default self:netlink_kobject_uevent_socket create_socket_perms_no_ioctl;

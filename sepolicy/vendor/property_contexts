@@ -10,3 +10,6 @@ persist.vendor.xpeng.bypass_charging         u:object_r:vendor_xpeng_charging_pr
 # Camera session torch strength in percent of the camera HAL's torch current (org.xpeng.parts; init.xpeng.rc
 # writes the camera module's camera_torch_strength for FLASH_MODE_TORCH in a session)
 persist.vendor.xpeng.camera_torch_strength   u:object_r:vendor_xpeng_torch_prop:s0 exact int
+
+vendor.hw.touch.                             u:object_r:vendor_xpeng_touch_prop:s0
+vendor.ril.radio.ctbk_inst                   u:object_r:vendor_radio_prop:s0

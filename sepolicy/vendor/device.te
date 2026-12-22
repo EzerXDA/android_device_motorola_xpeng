@@ -3,3 +3,6 @@ type ntsync_device, dev_type, mlstrustedobject;
 
 # /dev/mmi_sys_temp (Motorola mmi_sys_temp.ko): virtual thermal sensor ioctl node for thermal-engine
 type vendor_mmi_sys_temp_device, dev_type;
+
+# /dev/esfp0 (Motorola fingerprint sensor)
+type vendor_ets_device, dev_type;

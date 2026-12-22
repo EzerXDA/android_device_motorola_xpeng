@@ -4,3 +4,4 @@
 vendor_public_prop(vendor_xpeng_thermal_prop)
 vendor_public_prop(vendor_xpeng_charging_prop)
 vendor_public_prop(vendor_xpeng_torch_prop)
+vendor_internal_prop(vendor_xpeng_touch_prop)

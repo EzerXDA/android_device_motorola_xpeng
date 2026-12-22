@@ -18,3 +18,9 @@ dontaudit vendor_qti_init_shell system_server:file { read open getattr };
 # Crashdump collector (xpeng-crashdump.sh, debug kernels): saves devcoredumps to /data/vendor/ssrdump.
 allow vendor_qti_init_shell vendor_ramdump_vendor_data_file:dir create_dir_perms;
 allow vendor_qti_init_shell vendor_ramdump_vendor_data_file:file create_file_perms;
+
+allow vendor_qti_init_shell vendor_ets_device:chr_file getattr;
+allow vendor_qti_init_shell vendor_file:system module_load;
+allow vendor_qti_init_shell vendor_proc_swappiness:file w_file_perms;
+allow vendor_qti_init_shell vendor_sysfs_touchpanel:file { setattr write };
+set_prop(vendor_qti_init_shell, vendor_xpeng_touch_prop)

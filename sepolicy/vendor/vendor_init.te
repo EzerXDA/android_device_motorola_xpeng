@@ -7,3 +7,7 @@ get_prop(vendor_init, vendor_xpeng_torch_prop)
 allow vendor_init vendor_sysfs_battery_supply:file { write open getattr };
 # RT tasks' default uclamp.min (init.xpeng.power.rc)
 allow vendor_init proc_sched:file { write open getattr };
+
+set_prop(vendor_init, vendor_camera_prop)
+set_prop(vendor_init, vendor_ims_prop)
+allow vendor_init vendor_proc_swappiness:file w_file_perms;

@@ -10,3 +10,5 @@ set_prop(xpeng_parts_app, vendor_xpeng_torch_prop)
 # loader the unsigned PD shell and the DSP C++ runtime from /vendor/dsp/cdsp (adsprpcd_file).
 allow xpeng_parts_app vendor_qdsp_device:chr_file { open getattr };
 r_dir_file(xpeng_parts_app, adsprpcd_file)
+
+binder_call(xpeng_parts_app, vendor_hal_perf_default)

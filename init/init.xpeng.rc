@@ -130,3 +130,7 @@ on post-fs-data
 
 on property:persist.debug.xpeng.gpuconfig=0
     umount /data/vendor/gpu
+
+# Bridge ZeroEngine (system_app) to Motorola thermal-engine
+on property:sys.xpeng.thermal_active=*
+    setprop vendor.xpeng.thermal_active ${sys.xpeng.thermal_active}

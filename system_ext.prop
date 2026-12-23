@@ -49,3 +49,7 @@ ro.vendor.qti.va_aosp.support=1
 # xpeng
 # NFC
 persist.nfc_cfg.config_file_name=libnfc-nci-st.conf
+
+# QTI PerfD / BoostFramework
+persist.sys.perf.topAppRenderThreadBoost.enable=true
+ro.vendor.qti.va_aosp.support=1

@@ -29,3 +29,5 @@
 
 # GPU driver settings bind-mount point (/vendor/etc/gpu -> /data/vendor/gpu)
 /data/vendor/gpu(/.*)?                       u:object_r:vendor_gles_data_file:s0
+
+/(vendor|system/vendor)/bin/hw/android\.hardware\.biometrics\.fingerprint@2\.1-service-(ets|fpc) u:object_r:hal_fingerprint_default_exec:s0

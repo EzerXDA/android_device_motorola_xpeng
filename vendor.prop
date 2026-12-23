@@ -234,9 +234,11 @@ persist.vendor.ims.vt.enableadb=1
 # Incremental FS
 ro.incremental.enable=true
 
-# Perf
+# Perf / QTI PerfD & BoostFramework
 ro.vendor.extension_library=libqti-perfd-client.so
-ro.vendor.perf-hal.ver=2.2
+ro.vendor.perf-hal.ver=3.0
+ro.vendor.perf.scroll_opt=true
+vendor.perf.framepacing.enable=1
 
 # QSPM
 ro.vendor.qspm.enable=true

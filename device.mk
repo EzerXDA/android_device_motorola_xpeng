@@ -313,7 +313,13 @@ PRODUCT_PACKAGES += \
     libqti-perfd-client
 
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/perf/powerhint_lahaina.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint_lahaina.json
+    $(LOCAL_PATH)/configs/perf/powerhint_lahaina.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint_lahaina.json \
+    $(LOCAL_PATH)/configs/perf/targetresourceconfigs.xml:$(TARGET_COPY_OUT_VENDOR)/etc/perf/targetresourceconfigs.xml
+
+# ZeroEngine (Motorola thermal-engine config)
+$(call inherit-product-if-exists, packages/apps/ZeroEngine/zeroengine.mk)
+PRODUCT_COPY_FILES += \
+    packages/apps/ZeroEngine/configs/xpeng/device.json:$(TARGET_COPY_OUT_PRODUCT)/etc/zeroengine/device.json
 
 # RFS MSM MPSS symlinks
 PRODUCT_PACKAGES += \

@@ -255,4 +255,7 @@
         <item>800</item> <!--item>sensorLocationY</item-->
         <item>50</item> <!--item>sensorRadius</item-->
     </array>
+
+    <!-- Enable QTI BoostFramework hints (perfd) -->
+    <bool name="config_supportsBoostFramework">true</bool>
 </resources>

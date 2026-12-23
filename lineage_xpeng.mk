@@ -11,7 +11,7 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 # Inherit from xpeng device
 $(call inherit-product, device/motorola/xpeng/device.mk)
 
-# Inherit some common PixelOS stuff.
+# Inherit some common ZeroOne / Lineage stuff.
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
 PRODUCT_NAME := lineage_xpeng
@@ -21,23 +21,18 @@ PRODUCT_BRAND := motorola
 PRODUCT_MODEL := moto g200 5G
 
 PRODUCT_GMS_CLIENTID_BASE := android-motorola
+PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
 
 PRODUCT_BUILD_PROP_OVERRIDES += \
     BuildDesc="xpeng_g-user 12 S1RXS32.50-13-25 5fb68-c44485 release-keys" \
     BuildFingerprint=motorola/xpeng_g/xpeng:12/S1RXS32.50-13-25/5fb68-c44485:user/release-keys \
     DeviceProduct=xpeng_retail
 
-# Lunch banner maintainer variable
-RISING_MAINTAINER="EzerMod"
-
-PRODUCT_BUILD_PROP_OVERRIDES += \
-    RisingChipset="Snapdragon 888+" \
-    RisingMaintainer="EzerMod"
-
-RISING_MAINTAINER := EzerMod
-
-# Disable/enable blur support, false by default
+# ZeroOne Flags
+IS_DEVICE_SUPPORT_REVERSE_CHARGING := false
 TARGET_ENABLE_BLUR := true
-
-# Whether to ship aperture camera, false by default
 PRODUCT_NO_CAMERA := true
+
+# Boot animation size
+TARGET_SCREEN_HEIGHT := 2460
+TARGET_SCREEN_WIDTH := 1080

@@ -1,2 +1,0 @@
-# Allow ZeroEngine (system_app) to switch Motorola thermal-engine profiles
-set_prop(system_app, vendor_xpeng_thermal_prop)

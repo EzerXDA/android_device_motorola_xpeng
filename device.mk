@@ -309,12 +309,18 @@ PRODUCT_COPY_FILES += \
 
 # Power
 PRODUCT_PACKAGES += \
-    android.hardware.power-service.lineage-libperfmgr \
-    libqti-perfd-client
+    android.hardware.power-service.lineage-libperfmgr
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/perf/powerhint_lahaina.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint_lahaina.json \
     $(LOCAL_PATH)/configs/perf/targetresourceconfigs.xml:$(TARGET_COPY_OUT_VENDOR)/etc/perf/targetresourceconfigs.xml
+
+# QTI PerfD / BoostFramework (replaces libqti-perfd-client stub with real perf2 stack)
+PRODUCT_BOOT_JARS += \
+    QPerformance \
+    UxPerformance
+
+$(call inherit-product-if-exists, vendor/xiaomi/onyx-perf/onyx-perf-vendor.mk)
 
 # ZeroEngine (Motorola thermal-engine config)
 $(call inherit-product-if-exists, packages/apps/ZeroEngine/zeroengine.mk)
@@ -336,8 +342,7 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/google/interfaces \
     hardware/google/pixel/power-libperfmgr \
     hardware/lineage/interfaces/power-libperfmgr \
-    hardware/motorola \
-    hardware/qcom-caf/common/libqti-perfd-client
+    hardware/motorola
 
 # Telephony
 PRODUCT_PACKAGES += \
